@@ -94,6 +94,16 @@ export function CalendarScreen() {
     setCurrentMonth((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1));
   };
 
+  const now = new Date();
+  const isViewingCurrentMonth =
+    currentMonth.getFullYear() === now.getFullYear() &&
+    currentMonth.getMonth() === now.getMonth();
+
+  const goToToday = () => {
+    const t = new Date();
+    setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.inner}>
@@ -120,6 +130,20 @@ export function CalendarScreen() {
             <Text style={styles.arrowText}>&gt;</Text>
           </Pressable>
         </View>
+
+        {!isViewingCurrentMonth ? (
+          <Pressable
+            onPress={goToToday}
+            style={({ pressed }) => [
+              styles.returnTodayBtn,
+              pressed && styles.returnTodayBtnPressed,
+            ]}
+            accessibilityLabel="Return to today"
+            accessibilityRole="button"
+          >
+            <Text style={styles.returnTodayText}>Return to Today</Text>
+          </Pressable>
+        ) : null}
 
         <View style={styles.weekdayRow}>
           {WEEKDAY_LABELS.map((label, i) => (
@@ -183,17 +207,19 @@ function CalendarDayCell({
   return (
     <View style={styles.dayCell}>
       <View style={styles.dayInner}>
-        {isToday ? (
-          <View style={styles.todayCircle}>
+        <View style={styles.dayNumberSlot}>
+          {isToday ? (
+            <View style={styles.todayCircle}>
+              <Text style={[styles.dayNumber, { color: numberColor }]}>
+                {dayNum}
+              </Text>
+            </View>
+          ) : (
             <Text style={[styles.dayNumber, { color: numberColor }]}>
               {dayNum}
             </Text>
-          </View>
-        ) : (
-          <Text style={[styles.dayNumber, { color: numberColor }]}>
-            {dayNum}
-          </Text>
-        )}
+          )}
+        </View>
         {dotCount > 0 ? (
           <View style={styles.dotsRow}>
             {Array.from({ length: dotCount }).map((_, i) => (
@@ -223,7 +249,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: 12,
+  },
+  returnTodayBtn: {
+    alignSelf: 'center',
+    marginBottom: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: colors.accent,
+  },
+  returnTodayBtnPressed: {
+    opacity: 0.9,
+  },
+  returnTodayText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.white,
   },
   arrowHit: {
     minWidth: 44,
@@ -275,18 +317,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
+  /** Fixed height so today’s circle lines up with other day numbers. */
+  dayNumberSlot: {
+    height: 34,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dayNumber: {
     fontSize: 15,
     fontWeight: '600',
+    textAlign: 'center',
   },
   todayCircle: {
-    minWidth: 34,
+    width: 34,
     height: 34,
     borderRadius: 17,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
   },
   dotsRow: {
     flexDirection: 'row',

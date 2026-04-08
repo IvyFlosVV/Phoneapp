@@ -1,0 +1,65 @@
+Tools used: Cursor & Claude
+Prompts are summed below.
+
+# AnAppleADay — Prompt Log
+
+## Prompt 1: Initial Build
+**Goal:** Set up the full Expo project from scratch.
+- Initialize Expo with TypeScript template
+- Install dependencies: `@react-navigation/native`, `@react-navigation/bottom-tabs`, `@react-native-async-storage/async-storage`, `react-native-screens`, `react-native-safe-area-context`
+- Build 2-tab app: "Today" (daily check-in) + "Habits" (manage habits)
+- Home screen: list of habit cards with tap-to-toggle checkboxes, progress counter ("X/Y completed")
+- Manage screen: TextInput + "Add" button, list with delete buttons
+- 3 default habits: Exercise, Eat Fruit, Sleep 8+ hrs
+- Data model: `habits[]` array + `checkIns` object keyed by date string ("YYYY-MM-DD")
+- AsyncStorage persistence: load on mount, save on every change
+- Color palette: background `#FFF8E7` (soft goose-egg yellow), accent `#C1694F` (muted terracotta), green `#6B8F71`, text `#4A3728`, cards `#FFFDF5`
+- File structure: App.tsx, screens/HomeScreen.tsx, screens/ManageScreen.tsx, utils/storage.ts, constants/colors.ts, constants/defaults.ts
+
+## Prompt 2: Restructure Screens
+**Goal:** Reorganize the two tabs for better UX flow.
+- **Tab 1 "Today"** now handles BOTH check-in AND adding/deleting habits
+  - "+" button in top-right corner to add new habits (opens inline input)
+  - Long-press on any habit card to delete (Alert.alert confirmation)
+  - First-time tooltip bubble pointing at "+" button ("Tap here to add a new habit!"), dismissed on tap, stored in AsyncStorage as `hasSeenTooltip` flag
+- **Tab 2 renamed to "Stats" (📊)** — statistics dashboard
+  - Summary card: "Today: X/Y completed", "Active habits: N"
+  - Per-habit streak counter (🔥 consecutive days)
+  - Streak logic: count backward from today, don't break streak mid-day if today isn't checked yet
+- Lift state to App.tsx or use React Context so both tabs share `habits` and `checkIns`
+
+## Prompt 3: UI Polish — Title, Subtitle, Confetti, Toggle
+**Goal:** Make the app feel more polished and satisfying.
+- **Title redesign:** "An Apple A Day" as separate words (not camelCase), larger (~32px), italic, terracotta colored, with 🍎 emoji beside it
+- **Subtitle:** "Start small, stay consistent. 🌱" in muted color `#8B7D6B` below the title
+- **Confetti on 100% completion:** using `react-native-confetti-cannon`, fires ONLY at the moment of toggling the last habit on, colors match palette (`#C1694F`, `#6B8F71`, `#A8C5A0`, `#FFD700`, `#FFF8E7`), shows "All done today! Amazing! 🎉" message
+- **Toggle animation:** `LayoutAnimation.spring` for a bounce/pop effect on check-in, with Android compatibility fix (`UIManager.setLayoutAnimationEnabledExperimental`)
+
+## Prompt 4: Fix Title Layout
+**Goal:** Clean up the header hierarchy.
+- Title "🍎 An Apple A Day" must fit on a **single line** — reduce font to ~28px if needed
+- Move "+" button DOWN from the title row to the **date row** — date on left, "+" on right, using `flexDirection: 'row'` + `justifyContent: 'space-between'`
+- Shrink "+" button to 36×36 to match the date row scale
+- New visual hierarchy: Title → Subtitle → Date + [+] → Progress → Cards
+
+## Prompt 5: Add Calendar Tab (3rd Screen)
+**Goal:** Add a monthly calendar view showing habit history.
+- **New 3rd tab:** 📅 "Calendar" — read-only, no data modification
+- **Month/Year selector:** `<` and `>` arrows flanking "April 2026", navigates between months via state
+- **Day-of-week header:** S M T W T F S in muted brown
+- **Calendar grid:** 7-column layout, date numbers in **black** `#000000`
+- **Today highlight:** terracotta `#C1694F` filled circle behind white date number
+- **Habit dots for past dates:** small red dots (5px, `#C1694F`) below each date number, one dot per completed habit that day, capped at 5
+- Future dates: plain black number, no dots, no highlight
+- Uses shared `checkIns` data from context/props
+- Calendar generation: calculate first day of month + days in month to build the grid
+
+---
+
+## Conceptual Questions Asked During Development
+- How does React Native differ from HTML/CSS web development? (Native components vs DOM, no browser, StyleSheet vs CSS, navigation stacks vs URLs, AsyncStorage vs localStorage)
+- What are the key UI design differences for mobile vs web? (Touch targets 44px+, no hover states, scrolling-first layouts, SafeAreaView for notches, platform-dependent fonts, flexDirection defaults to column, shadows differ iOS vs Android)
+- What should I watch out for when developing React Native apps? (Text wrapper requirement, SafeAreaView, FlatList vs ScrollView, async state loading, keyboard avoidance, state vs persistence sync, date format consistency, hot reload quirks, shared state across tabs, Expo Go limitations)
+
+## Directly to Cursor
+- Add a "Return to Today" button. at the calendar page Also, fix the problem that the current day is not aligned with the rest of the dates in the calendar.
