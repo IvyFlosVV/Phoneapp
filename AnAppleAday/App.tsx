@@ -19,6 +19,7 @@ import { colors } from './constants/colors';
 import { DEFAULT_HABITS } from './constants/defaults';
 import { HabitsProvider } from './context/HabitsContext';
 import { HomeScreen } from './screens/HomeScreen';
+import { CalendarScreen } from './screens/CalendarScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import type { CheckInsMap, Habit } from './types/habit';
 import { getTodayKey } from './utils/date';
@@ -194,6 +195,15 @@ export default function App() {
               options={{
                 tabBarIcon: ({ color, size }) => (
                   <Text style={{ fontSize: size, color }}>📊</Text>
+                ),
+              }}
+            />
+            <Tab.Screen
+              name="Calendar"
+              component={CalendarScreen}
+              options={{
+                tabBarIcon: ({ color, size }) => (
+                  <Text style={{ fontSize: size, color }}>📅</Text>
                 ),
               }}
             />
